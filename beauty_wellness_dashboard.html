@@ -1,0 +1,786 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Luminae | Channel & Product Intelligence</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.2/dist/chart.umd.min.js"></script>
+<style>
+  :root {
+    --navy:   #0D1B2A;
+    --slate:  #1C2F45;
+    --card:   #F7F8FC;
+    --border: #E4E8F0;
+    --emerald:#10B981;
+    --emerald-light:#D1FAE5;
+    --amber:  #F59E0B;
+    --rose:   #F43F5E;
+    --ice:    #EFF6FF;
+    --muted:  #64748B;
+    --ink:    #0F172A;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Inter', sans-serif;
+    background: #F0F2F8;
+    color: var(--ink);
+    min-height: 100vh;
+  }
+  /* Header */
+  .hdr {
+    background: var(--navy);
+    padding: 0 2.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 64px;
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    border-bottom: 1px solid rgba(255,255,255,.07);
+  }
+  .hdr-brand {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 1.25rem;
+    color: #fff;
+    letter-spacing: -0.02em;
+  }
+  .hdr-brand span { color: var(--emerald); }
+  .hdr-sub {
+    font-size: .7rem;
+    color: rgba(255,255,255,.45);
+    font-weight: 400;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    margin-left: 1rem;
+    border-left: 1px solid rgba(255,255,255,.15);
+    padding-left: 1rem;
+  }
+  .hdr-badge {
+    background: rgba(16,185,129,.12);
+    color: var(--emerald);
+    border: 1px solid rgba(16,185,129,.25);
+    border-radius: 20px;
+    font-size: .7rem;
+    font-weight: 600;
+    padding: .2rem .75rem;
+    letter-spacing: .04em;
+  }
+  /* Layout */
+  .main { max-width: 1440px; margin: 0 auto; padding: 2rem 2.5rem 3rem; }
+  /* Section headers */
+  .section-label {
+    font-family: 'Syne', sans-serif;
+    font-size: .65rem;
+    font-weight: 700;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 1rem;
+  }
+  /* KPI Cards */
+  .kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.25rem; margin-bottom: 2rem; }
+  .kpi-card {
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1.4rem 1.5rem;
+    position: relative;
+    overflow: hidden;
+    transition: box-shadow .18s;
+  }
+  .kpi-card:hover { box-shadow: 0 6px 24px rgba(0,0,0,.07); }
+  .kpi-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    border-radius: 12px 12px 0 0;
+  }
+  .kpi-card.c1::before { background: linear-gradient(90deg, var(--emerald), #34d399); }
+  .kpi-card.c2::before { background: linear-gradient(90deg, #6366f1, #818cf8); }
+  .kpi-card.c3::before { background: linear-gradient(90deg, var(--amber), #fcd34d); }
+  .kpi-card.c4::before { background: linear-gradient(90deg, var(--rose), #fb7185); }
+  .kpi-eyebrow { font-size: .68rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin-bottom: .5rem; }
+  .kpi-value {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 2rem;
+    color: var(--ink);
+    line-height: 1;
+    margin-bottom: .35rem;
+    letter-spacing: -0.03em;
+  }
+  .kpi-sub { font-size: .75rem; color: var(--muted); display: flex; align-items: center; gap: .35rem; }
+  .badge-up { background: var(--emerald-light); color: #059669; font-size: .65rem; font-weight: 700; padding: .1rem .4rem; border-radius: 4px; }
+  /* Chart grid */
+  .charts-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem; margin-bottom: 2rem; }
+  .charts-grid-3 { display: grid; grid-template-columns: 1.3fr 1fr; gap: 1.25rem; margin-bottom: 2rem; }
+  .chart-card {
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1.4rem 1.5rem;
+    transition: box-shadow .18s;
+  }
+  .chart-card:hover { box-shadow: 0 6px 24px rgba(0,0,0,.07); }
+  .chart-card.span2 { grid-column: span 2; }
+  .chart-title {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: .95rem;
+    color: var(--ink);
+    margin-bottom: .25rem;
+  }
+  .chart-sub { font-size: .72rem; color: var(--muted); margin-bottom: 1.25rem; }
+  .chart-wrap { position: relative; height: 250px; }
+  .chart-wrap-sm { position: relative; height: 220px; }
+  /* Table */
+  .table-card {
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+    margin-bottom: 2rem;
+  }
+  .table-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1.25rem 1.5rem 1rem;
+    border-bottom: 1px solid var(--border);
+  }
+  .table-title { font-family: 'Syne', sans-serif; font-weight: 700; font-size: .95rem; color: var(--ink); }
+  .table-desc { font-size: .72rem; color: var(--muted); margin-top: .15rem; }
+  /* Filter bar */
+  .filter-bar { display: flex; gap: .5rem; align-items: center; flex-wrap: wrap; }
+  .filter-btn {
+    font-size: .72rem; font-weight: 600; letter-spacing: .04em;
+    padding: .35rem .85rem; border-radius: 20px;
+    border: 1px solid var(--border);
+    background: var(--card);
+    color: var(--muted);
+    cursor: pointer;
+    transition: all .15s;
+  }
+  .filter-btn:hover { border-color: #6366f1; color: #6366f1; }
+  .filter-btn.active { background: var(--navy); border-color: var(--navy); color: #fff; }
+  .search-box {
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: .35rem .75rem;
+    font-size: .75rem;
+    font-family: 'Inter', sans-serif;
+    outline: none;
+    color: var(--ink);
+    background: var(--card);
+    width: 200px;
+    transition: border-color .15s;
+  }
+  .search-box:focus { border-color: #6366f1; }
+  table { width: 100%; border-collapse: collapse; }
+  th {
+    font-size: .65rem; font-weight: 700; letter-spacing: .08em;
+    text-transform: uppercase; color: var(--muted);
+    padding: .85rem 1.5rem;
+    text-align: left;
+    background: #FAFBFD;
+    border-bottom: 1px solid var(--border);
+    cursor: pointer;
+    user-select: none;
+    white-space: nowrap;
+  }
+  th:hover { color: var(--ink); }
+  th .sort-arrow { margin-left: .3rem; opacity: .4; }
+  th.sorted .sort-arrow { opacity: 1; color: #6366f1; }
+  td {
+    font-size: .8rem; color: var(--ink);
+    padding: .85rem 1.5rem;
+    border-bottom: 1px solid var(--border);
+    white-space: nowrap;
+  }
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: #FAFBFD; }
+  .pill {
+    display: inline-flex; align-items: center;
+    font-size: .65rem; font-weight: 700;
+    padding: .15rem .55rem; border-radius: 4px;
+    letter-spacing: .04em;
+  }
+  .pill-hero { background: #FEF3C7; color: #92400E; }
+  .pill-std  { background: #F1F5F9; color: #64748B; }
+  .pill-cat-sk { background: #EDE9FE; color: #5B21B6; }
+  .pill-cat-wl { background: #D1FAE5; color: #065F46; }
+  .pill-cat-hr { background: #FEE2E2; color: #991B1B; }
+  .pill-cat-mk { background: #FCE7F3; color: #9D174D; }
+  .bar-inline {
+    display: flex; align-items: center; gap: .5rem;
+  }
+  .bar-track {
+    flex: 1; height: 5px; background: #E4E8F0; border-radius: 99px; overflow: hidden;
+  }
+  .bar-fill {
+    height: 100%; border-radius: 99px;
+    background: linear-gradient(90deg, #6366f1, #818cf8);
+  }
+  /* Footer strip */
+  .footer-strip {
+    background: var(--navy);
+    text-align: center;
+    font-size: .68rem;
+    color: rgba(255,255,255,.3);
+    padding: 1rem;
+    letter-spacing: .04em;
+  }
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 99px; }
+  /* Divider */
+  .divider { height: 1px; background: var(--border); margin: 1.75rem 0; }
+  /* Summary stats row */
+  .stat-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.25rem;
+    margin-bottom: 2rem;
+  }
+  .stat-mini {
+    background: var(--navy);
+    border-radius: 12px;
+    padding: 1.25rem 1.5rem;
+    display: flex;
+    align-items: flex-start;
+    gap: 1rem;
+  }
+  .stat-mini-icon {
+    width: 36px; height: 36px;
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1rem; flex-shrink: 0;
+  }
+  .stat-mini-label { font-size: .65rem; letter-spacing: .08em; text-transform: uppercase; color: rgba(255,255,255,.45); font-weight: 600; margin-bottom: .25rem; }
+  .stat-mini-val { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 1.4rem; color: #fff; letter-spacing: -0.02em; line-height: 1; }
+  .stat-mini-desc { font-size: .7rem; color: rgba(255,255,255,.4); margin-top: .2rem; }
+
+  @media (max-width: 1100px) {
+    .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+    .charts-grid, .charts-grid-3 { grid-template-columns: 1fr; }
+    .chart-card.span2 { grid-column: span 1; }
+    .stat-row { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 640px) {
+    .main { padding: 1rem; }
+    .kpi-grid { grid-template-columns: 1fr 1fr; }
+    .hdr { padding: 0 1rem; }
+    .hdr-sub { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header class="hdr">
+  <div style="display:flex;align-items:center;">
+    <div class="hdr-brand">Luminae<span>.</span></div>
+    <div class="hdr-sub">Channel & Product Intelligence</div>
+  </div>
+  <div style="display:flex;align-items:center;gap:1rem;">
+    <span style="color:rgba(255,255,255,.35);font-size:.72rem;">FY 2024 · 50 Orders</span>
+    <span class="hdr-badge">LIVE ANALYTICS</span>
+  </div>
+</header>
+
+<!-- MAIN -->
+<div class="main">
+
+  <!-- KPI Cards -->
+  <p class="section-label">Executive Performance Summary</p>
+  <div class="kpi-grid">
+    <div class="kpi-card c1">
+      <div class="kpi-eyebrow">Gross Revenue</div>
+      <div class="kpi-value">₹1.83L</div>
+      <div class="kpi-sub">
+        <span class="badge-up">+61.3% margin</span>
+        <span>₹1,83,356.86 total</span>
+      </div>
+    </div>
+    <div class="kpi-card c2">
+      <div class="kpi-eyebrow">Units Transacted</div>
+      <div class="kpi-value">151</div>
+      <div class="kpi-sub">
+        <span style="color:var(--ink);font-weight:600;">50 orders</span>
+        <span>· avg 3.0 units/order</span>
+      </div>
+    </div>
+    <div class="kpi-card c3">
+      <div class="kpi-eyebrow">Gross Profit</div>
+      <div class="kpi-value">₹1.12L</div>
+      <div class="kpi-sub">
+        <span class="badge-up">61.29%</span>
+        <span>₹1,12,370.88</span>
+      </div>
+    </div>
+    <div class="kpi-card c4">
+      <div class="kpi-eyebrow">Avg. Order Value</div>
+      <div class="kpi-value">₹3,667</div>
+      <div class="kpi-sub">
+        <span style="color:var(--ink);font-weight:600;">₹70,986</span>
+        <span>total COGS</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Dark stat row -->
+  <div class="stat-row">
+    <div class="stat-mini">
+      <div class="stat-mini-icon" style="background:rgba(16,185,129,.15);">💅</div>
+      <div>
+        <div class="stat-mini-label">Top Category</div>
+        <div class="stat-mini-val">Wellness</div>
+        <div class="stat-mini-desc">₹65,337 revenue · 52 units</div>
+      </div>
+    </div>
+    <div class="stat-mini">
+      <div class="stat-mini-icon" style="background:rgba(99,102,241,.15);">📱</div>
+      <div>
+        <div class="stat-mini-label">Top Channel</div>
+        <div class="stat-mini-val">App</div>
+        <div class="stat-mini-desc">₹78,386 · 15 orders · 61.8% margin</div>
+      </div>
+    </div>
+    <div class="stat-mini">
+      <div class="stat-mini-icon" style="background:rgba(245,158,11,.15);">⭐</div>
+      <div>
+        <div class="stat-mini-label">Top Product</div>
+        <div class="stat-mini-val">Vitamin C Serum</div>
+        <div class="stat-mini-desc">₹30,730 · 18 units · 59.6% margin</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Charts Row 1 -->
+  <p class="section-label">Dimensional Performance Analytics</p>
+  <div class="charts-grid">
+    <!-- Channel Chart -->
+    <div class="chart-card">
+      <div class="chart-title">Channel Revenue vs Profit</div>
+      <div class="chart-sub">Side-by-side comparison across all commerce channels</div>
+      <div class="chart-wrap"><canvas id="channelChart"></canvas></div>
+    </div>
+    <!-- Category Donut -->
+    <div class="chart-card">
+      <div class="chart-title">Category Volume Distribution</div>
+      <div class="chart-sub">Unit share across product categories</div>
+      <div class="chart-wrap"><canvas id="categoryChart"></canvas></div>
+    </div>
+  </div>
+
+  <!-- Charts Row 2 -->
+  <div class="charts-grid-3">
+    <!-- Monthly Trend -->
+    <div class="chart-card">
+      <div class="chart-title">Monthly Revenue Trend</div>
+      <div class="chart-sub">Order revenue across FY 2024</div>
+      <div class="chart-wrap"><canvas id="monthlyChart"></canvas></div>
+    </div>
+    <!-- Hero vs Standard -->
+    <div class="chart-card">
+      <div class="chart-title">Flagship vs Catalogue</div>
+      <div class="chart-sub">Hero SKU impact vs standard items</div>
+      <div class="chart-wrap-sm"><canvas id="heroChart"></canvas></div>
+    </div>
+  </div>
+
+  <!-- Channel Margin Bars -->
+  <div class="charts-grid" style="margin-bottom:2rem;">
+    <div class="chart-card span2">
+      <div class="chart-title">Channel Margin Profile</div>
+      <div class="chart-sub">Gross margin % and unit economics per channel</div>
+      <div class="chart-wrap" style="height:200px;"><canvas id="marginChart"></canvas></div>
+    </div>
+  </div>
+
+  <!-- Product Table -->
+  <p class="section-label">Product Intelligence Grid</p>
+  <div class="table-card">
+    <div class="table-header">
+      <div>
+        <div class="table-title">Top Product Rankings</div>
+        <div class="table-desc">Ranked by revenue · filter by category or status</div>
+      </div>
+      <div style="display:flex;gap:.75rem;align-items:center;flex-wrap:wrap;">
+        <input class="search-box" id="searchBox" type="text" placeholder="🔍  Search product…" oninput="renderTable()"/>
+        <div class="filter-bar">
+          <button class="filter-btn active" onclick="setFilter('ALL', this)">All</button>
+          <button class="filter-btn" onclick="setFilter('Skincare', this)">Skincare</button>
+          <button class="filter-btn" onclick="setFilter('Wellness', this)">Wellness</button>
+          <button class="filter-btn" onclick="setFilter('Haircare', this)">Haircare</button>
+          <button class="filter-btn" onclick="setFilter('Makeup', this)">Makeup</button>
+          <button class="filter-btn" onclick="setFilter('HERO', this)">⭐ Hero</button>
+        </div>
+      </div>
+    </div>
+    <div style="overflow-x:auto;">
+      <table>
+        <thead>
+          <tr>
+            <th onclick="sortTable('rank')">#<span class="sort-arrow">↕</span></th>
+            <th onclick="sortTable('product_name')">Product<span class="sort-arrow">↕</span></th>
+            <th onclick="sortTable('category')">Category<span class="sort-arrow">↕</span></th>
+            <th onclick="sortTable('is_hero_product')">Status<span class="sort-arrow">↕</span></th>
+            <th onclick="sortTable('revenue')" class="sorted">Revenue<span class="sort-arrow">↓</span></th>
+            <th onclick="sortTable('units')">Units<span class="sort-arrow">↕</span></th>
+            <th onclick="sortTable('orders')">Orders<span class="sort-arrow">↕</span></th>
+            <th onclick="sortTable('profit')">Gross Profit<span class="sort-arrow">↕</span></th>
+            <th onclick="sortTable('margin')">Margin %<span class="sort-arrow">↕</span></th>
+            <th>Share</th>
+          </tr>
+        </thead>
+        <tbody id="productTableBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+</div><!-- /main -->
+
+<div class="footer-strip">Luminae Analytics · FY 2024 · Data sourced from Orders, Customers, Product Catalog & Pricing files · All figures in INR</div>
+
+<script>
+// ─── DATA (derived from Excel files) ──────────────────────────────────────
+const CHANNEL_DATA = [
+  { channel: 'App',       revenue: 78385.95, profit: 48429.32, units: 57, orders: 15, margin: 61.78 },
+  { channel: 'Instagram', revenue: 44409.55, profit: 27266.30, units: 36, orders: 11, margin: 61.40 },
+  { channel: 'Website',   revenue: 25920.24, profit: 15940.22, units: 24, orders: 8,  margin: 61.50 },
+  { channel: 'WhatsApp',  revenue: 20636.16, profit: 12982.63, units: 21, orders: 9,  margin: 62.91 },
+  { channel: 'Amazon',    revenue: 14004.96, profit:  7752.41, units: 13, orders: 7,  margin: 55.35 },
+];
+
+const CATEGORY_DATA = [
+  { category: 'Skincare', revenue: 64722.59, units: 45, profit: 37961.85 },
+  { category: 'Wellness', revenue: 65337.06, units: 52, profit: 42192.42 },
+  { category: 'Haircare', revenue: 38013.82, units: 40, profit: 23474.82 },
+  { category: 'Makeup',   revenue: 15283.39, units: 14, profit:  8741.79 },
+];
+
+const MONTHLY_DATA = [
+  { month: 'Jan', revenue: 5128.27,  orders: 3 },
+  { month: 'Feb', revenue: 3912.30,  orders: 1 },
+  { month: 'Mar', revenue: 25144.85, orders: 6 },
+  { month: 'Apr', revenue: 9610.73,  orders: 5 },
+  { month: 'May', revenue: 42430.98, orders: 9 },
+  { month: 'Jun', revenue: 18771.30, orders: 3 },
+  { month: 'Jul', revenue: 22988.66, orders: 5 },
+  { month: 'Aug', revenue: 22760.21, orders: 6 },
+  { month: 'Sep', revenue: 1326.64,  orders: 1 },
+  { month: 'Oct', revenue: 8963.36,  orders: 3 },
+  { month: 'Nov', revenue: 10945.53, orders: 3 },
+  { month: 'Dec', revenue: 11374.03, orders: 5 },
+];
+
+const HERO_DATA = {
+  hero:     { revenue: 76389.11, units: 59, profit: 46797.42 },
+  standard: { revenue: 106967.75, units: 92, profit: 65573.46 },
+};
+
+const PRODUCTS = [
+  { product_name: 'Vitamin C Serum',    category: 'Skincare', is_hero_product: 'Y', revenue: 30730.35, units: 18, orders: 6, profit: 18329.43, margin: 59.65 },
+  { product_name: 'Collagen Supplement',category: 'Wellness', is_hero_product: 'Y', revenue: 20429.18, units: 16, orders: 5, profit: 12989.82, margin: 63.58 },
+  { product_name: 'Conditioner',         category: 'Haircare', is_hero_product: 'N', revenue: 14298.75, units: 11, orders: 3, profit:  8928.00, margin: 62.44 },
+  { product_name: 'Ashwagandha',         category: 'Wellness', is_hero_product: 'N', revenue: 14100.00, units: 11, orders: 3, profit:  9136.80, margin: 64.80 },
+  { product_name: 'Night Cream',         category: 'Skincare', is_hero_product: 'N', revenue: 13540.80, units: 10, orders: 3, profit:  7886.40, margin: 58.24 },
+  { product_name: 'Moisturizer',         category: 'Skincare', is_hero_product: 'N', revenue: 13172.60, units: 11, orders: 3, profit:  7496.16, margin: 56.91 },
+  { product_name: 'Hair Mask',           category: 'Haircare', is_hero_product: 'Y', revenue: 12145.20, units: 13, orders: 4, profit:  7381.35, margin: 60.78 },
+  { product_name: 'Vitamin D3',          category: 'Wellness', is_hero_product: 'N', revenue: 10751.58, units:  8, orders: 3, profit:  7042.14, margin: 65.50 },
+  { product_name: 'Eyeliner',            category: 'Makeup',   is_hero_product: 'N', revenue: 10709.26, units:  8, orders: 2, profit:  6146.06, margin: 57.39 },
+  { product_name: 'Probiotic Blend',     category: 'Wellness', is_hero_product: 'N', revenue: 10605.76, units:  8, orders: 2, profit:  6916.80, margin: 65.22 },
+  { product_name: 'Omega 3',             category: 'Wellness', is_hero_product: 'Y', revenue:  9450.54, units:  9, orders: 3, profit:  6106.86, margin: 64.62 },
+  { product_name: 'Hair Oil',            category: 'Haircare', is_hero_product: 'N', revenue:  7148.40, units: 10, orders: 3, profit:  4428.90, margin: 61.96 },
+  { product_name: 'Lipstick',            category: 'Makeup',   is_hero_product: 'N', revenue:  4440.75, units:  5, orders: 2, profit:  2530.75, margin: 56.99 },
+  { product_name: 'Face Wash',           category: 'Skincare', is_hero_product: 'N', revenue:  3645.00, units:  3, orders: 1, profit:  2259.90, margin: 62.00 },
+  { product_name: 'Sunscreen SPF50',     category: 'Skincare', is_hero_product: 'Y', revenue:  3633.84, units:  3, orders: 2, profit:  1989.96, margin: 54.76 },
+  { product_name: 'Scalp Serum',         category: 'Haircare', is_hero_product: 'N', revenue:  2512.75, units:  5, orders: 3, profit:  1587.00, margin: 63.16 },
+  { product_name: 'Shampoo 250ml',       category: 'Haircare', is_hero_product: 'N', revenue:  1908.72, units:  1, orders: 1, profit:  1149.57, margin: 60.23 },
+  { product_name: 'Foundation',          category: 'Makeup',   is_hero_product: 'N', revenue:   133.38, units:  1, orders: 1, profit:    64.98, margin: 48.72 },
+];
+
+const TOTAL_REV = 183356.86;
+
+// ─── TABLE STATE ──────────────────────────────────────────────────────────
+let currentFilter = 'ALL';
+let sortKey = 'revenue';
+let sortAsc = false;
+
+function setFilter(f, el) {
+  currentFilter = f;
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  el.classList.add('active');
+  renderTable();
+}
+
+function sortTable(key) {
+  if (sortKey === key) sortAsc = !sortAsc;
+  else { sortKey = key; sortAsc = false; }
+  document.querySelectorAll('th').forEach(th => th.classList.remove('sorted'));
+  renderTable();
+}
+
+function renderTable() {
+  const q = document.getElementById('searchBox').value.toLowerCase();
+  let data = [...PRODUCTS];
+  if (currentFilter !== 'ALL') {
+    if (currentFilter === 'HERO') data = data.filter(p => p.is_hero_product === 'Y');
+    else data = data.filter(p => p.category === currentFilter);
+  }
+  if (q) data = data.filter(p => p.product_name.toLowerCase().includes(q) || p.category.toLowerCase().includes(q));
+
+  data.sort((a, b) => {
+    let va = a[sortKey], vb = b[sortKey];
+    if (typeof va === 'string') { va = va.toLowerCase(); vb = vb.toLowerCase(); }
+    if (va < vb) return sortAsc ? -1 : 1;
+    if (va > vb) return sortAsc ? 1 : -1;
+    return 0;
+  });
+
+  const catClass = { Skincare:'pill-cat-sk', Wellness:'pill-cat-wl', Haircare:'pill-cat-hr', Makeup:'pill-cat-mk' };
+  const maxRev = Math.max(...data.map(p => p.revenue));
+
+  const tbody = document.getElementById('productTableBody');
+  tbody.innerHTML = data.map((p, i) => `
+    <tr>
+      <td style="color:var(--muted);font-weight:600;">${i+1}</td>
+      <td style="font-weight:600;">${p.product_name}</td>
+      <td><span class="pill ${catClass[p.category]||''}">${p.category}</span></td>
+      <td><span class="pill ${p.is_hero_product==='Y'?'pill-hero':'pill-std'}">${p.is_hero_product==='Y'?'⭐ Hero':'Standard'}</span></td>
+      <td style="font-weight:700;">₹${p.revenue.toLocaleString('en-IN',{maximumFractionDigits:0})}</td>
+      <td>${p.units}</td>
+      <td>${p.orders}</td>
+      <td>₹${p.profit.toLocaleString('en-IN',{maximumFractionDigits:0})}</td>
+      <td>
+        <span style="font-weight:700;color:${p.margin>=62?'#059669':p.margin>=58?'#D97706':'#DC2626'}">
+          ${p.margin.toFixed(1)}%
+        </span>
+      </td>
+      <td style="min-width:110px;">
+        <div class="bar-inline">
+          <div class="bar-track"><div class="bar-fill" style="width:${(p.revenue/maxRev*100).toFixed(1)}%"></div></div>
+          <span style="font-size:.7rem;color:var(--muted);width:34px;">${(p.revenue/TOTAL_REV*100).toFixed(1)}%</span>
+        </div>
+      </td>
+    </tr>
+  `).join('');
+}
+
+// ─── CHARTS ───────────────────────────────────────────────────────────────
+Chart.defaults.font.family = "'Inter', sans-serif";
+Chart.defaults.color = '#64748B';
+
+const palette = {
+  navy:    '#0D1B2A',
+  em:      '#10B981',
+  ind:     '#6366F1',
+  amb:     '#F59E0B',
+  rose:    '#F43F5E',
+  sky:     '#38BDF8',
+  violet:  '#A78BFA',
+};
+
+// A: Channel grouped bar
+new Chart(document.getElementById('channelChart'), {
+  type: 'bar',
+  data: {
+    labels: CHANNEL_DATA.map(d => d.channel),
+    datasets: [
+      {
+        label: 'Revenue (₹)',
+        data: CHANNEL_DATA.map(d => d.revenue),
+        backgroundColor: '#6366F1',
+        borderRadius: 5,
+        borderSkipped: false,
+      },
+      {
+        label: 'Gross Profit (₹)',
+        data: CHANNEL_DATA.map(d => d.profit),
+        backgroundColor: '#10B981',
+        borderRadius: 5,
+        borderSkipped: false,
+      }
+    ]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: {
+      legend: { position: 'top', labels: { boxWidth: 10, padding: 16, font: { size: 11 } } },
+      tooltip: {
+        callbacks: {
+          label: ctx => ` ₹${ctx.parsed.y.toLocaleString('en-IN', {maximumFractionDigits:0})}`
+        }
+      }
+    },
+    scales: {
+      x: { grid: { display: false }, ticks: { font: { size: 11 } } },
+      y: {
+        grid: { color: '#F1F5F9' },
+        ticks: {
+          callback: v => '₹' + (v >= 1000 ? (v/1000).toFixed(0)+'k' : v),
+          font: { size: 10 }
+        }
+      }
+    }
+  }
+});
+
+// B: Category doughnut
+new Chart(document.getElementById('categoryChart'), {
+  type: 'doughnut',
+  data: {
+    labels: CATEGORY_DATA.map(d => d.category),
+    datasets: [{
+      data: CATEGORY_DATA.map(d => d.units),
+      backgroundColor: ['#A78BFA','#10B981','#F59E0B','#F43F5E'],
+      borderWidth: 2,
+      borderColor: '#fff',
+      hoverOffset: 8,
+    }]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    cutout: '62%',
+    plugins: {
+      legend: { position: 'right', labels: { boxWidth: 10, padding: 16, font: { size: 11 } } },
+      tooltip: { callbacks: { label: ctx => ` ${ctx.label}: ${ctx.parsed} units` } }
+    }
+  }
+});
+
+// C: Monthly trend area
+new Chart(document.getElementById('monthlyChart'), {
+  type: 'line',
+  data: {
+    labels: MONTHLY_DATA.map(d => d.month),
+    datasets: [{
+      label: 'Revenue',
+      data: MONTHLY_DATA.map(d => d.revenue),
+      borderColor: '#6366F1',
+      backgroundColor: 'rgba(99,102,241,.08)',
+      fill: true,
+      tension: 0.42,
+      pointRadius: 4,
+      pointBackgroundColor: '#6366F1',
+      borderWidth: 2,
+    }]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: {
+      legend: { display: false },
+      tooltip: { callbacks: { label: ctx => ` ₹${ctx.parsed.y.toLocaleString('en-IN',{maximumFractionDigits:0})}` } }
+    },
+    scales: {
+      x: { grid: { display: false }, ticks: { font: { size: 10 } } },
+      y: {
+        grid: { color: '#F1F5F9' },
+        ticks: { callback: v => '₹'+(v/1000).toFixed(0)+'k', font: { size: 10 } }
+      }
+    }
+  }
+});
+
+// D: Hero vs Standard polar / stacked bar
+new Chart(document.getElementById('heroChart'), {
+  type: 'bar',
+  data: {
+    labels: ['Revenue', 'Units', 'Gross Profit'],
+    datasets: [
+      {
+        label: '⭐ Hero SKUs',
+        data: [
+          HERO_DATA.hero.revenue,
+          HERO_DATA.hero.units * 1000, // scale units for visibility
+          HERO_DATA.hero.profit
+        ],
+        backgroundColor: '#F59E0B',
+        borderRadius: 4,
+        borderSkipped: false,
+      },
+      {
+        label: 'Standard SKUs',
+        data: [
+          HERO_DATA.standard.revenue,
+          HERO_DATA.standard.units * 1000,
+          HERO_DATA.standard.profit
+        ],
+        backgroundColor: '#CBD5E1',
+        borderRadius: 4,
+        borderSkipped: false,
+      }
+    ]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    indexAxis: 'y',
+    plugins: {
+      legend: { position: 'bottom', labels: { boxWidth: 10, padding: 14, font: { size: 10 } } },
+      tooltip: {
+        callbacks: {
+          label: (ctx) => {
+            const raw = ctx.parsed.x;
+            if (ctx.dataIndex === 1) return ` ${(raw/1000).toFixed(0)} units`;
+            return ` ₹${raw.toLocaleString('en-IN',{maximumFractionDigits:0})}`;
+          }
+        }
+      }
+    },
+    scales: {
+      x: {
+        stacked: false,
+        grid: { color: '#F1F5F9' },
+        ticks: { callback: v => v >= 1000 ? '₹'+(v/1000).toFixed(0)+'k' : v, font: { size: 10 } }
+      },
+      y: { grid: { display: false }, ticks: { font: { size: 10 } } }
+    }
+  }
+});
+
+// E: Margin profile horizontal bar
+new Chart(document.getElementById('marginChart'), {
+  type: 'bar',
+  data: {
+    labels: CHANNEL_DATA.map(d => d.channel),
+    datasets: [{
+      label: 'Gross Margin %',
+      data: CHANNEL_DATA.map(d => d.margin),
+      backgroundColor: CHANNEL_DATA.map(d =>
+        d.margin >= 62 ? '#10B981' : d.margin >= 59 ? '#6366F1' : '#F43F5E'
+      ),
+      borderRadius: 6,
+      borderSkipped: false,
+    }]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    indexAxis: 'y',
+    plugins: {
+      legend: { display: false },
+      tooltip: { callbacks: { label: ctx => ` ${ctx.parsed.x.toFixed(2)}%` } }
+    },
+    scales: {
+      x: {
+        min: 50, max: 70,
+        grid: { color: '#F1F5F9' },
+        ticks: { callback: v => v+'%', font: { size: 10 } }
+      },
+      y: { grid: { display: false }, ticks: { font: { size: 12, weight: '600' } } }
+    }
+  }
+});
+
+// Initial render
+renderTable();
+</script>
+</body>
+</html>
